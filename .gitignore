@@ -1,0 +1,30 @@
+# Datasets and media (too large for GitHub)
+data/*
+!data/.gitkeep
+*.mp4
+*.avi
+*.mov
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# YOLO training output
+runs/
+
+# OS files
+.DS_Store
+Thumbs.db
