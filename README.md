@@ -3,7 +3,6 @@
 
 A computer-vision pipeline that detects traffic-related objects (cars, buses, trucks, motorcycles, bicycles, pedestrians, traffic lights, stop signs) in images and video using **YOLO**, and produces annotated outputs plus structured detection results.
 
-![Architecture](docs/architecture.png)
 
 ## Features
 
