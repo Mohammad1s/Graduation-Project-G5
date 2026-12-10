@@ -30,7 +30,10 @@ A computer-vision pipeline that detects traffic-related objects (cars, buses, tr
 ├── docs/
 │   ├── architecture.png
 │   └── report.md    # technical documentation
-└── app/             # optional demo interface
+└── app/
+    ├── streamlit_app.py   # Streamlit demo interface (image/video upload + CSV)
+    ├── startup.txt        # launch command for Azure App Service
+    └── requirements.txt   # app dependencies (see also root requirements.txt)
 ```
 
 ## Setup
@@ -101,7 +104,7 @@ Quantitative evaluation (precision, recall, mAP@0.5, confusion matrix) is part o
 - [x] Part 1: data and preprocessing
 - [x] Part 2: model and inference
 - [ ] Part 3: evaluation (precision, recall, mAP@0.5, confusion matrix, FP/FN analysis)
-- [ ] Part 4: final docs and optional Streamlit / Gradio interface or Azure deployment
+- [x] Part 4: final docs and optional Streamlit / Gradio interface or Azure deployment
 
 ## Documentation
 
