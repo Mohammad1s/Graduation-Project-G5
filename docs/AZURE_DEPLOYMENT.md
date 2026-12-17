@@ -1,6 +1,6 @@
 # Azure Deployment — Graduation Project G5
 
-Deploy the Streamlit YOLO demo to **Azure App Service** using a **Windows container**,
+Deploy the Streamlit YOLO demo to **Azure App Service** using a **Linux container**,
 free for students via **Azure for Students** (education benefits).
 
 ---
@@ -20,13 +20,13 @@ free for students via **Azure for Students** (education benefits).
 
 | File | Purpose |
 |------|---------|
-| `Dockerfile` | Windows-container image: Python + Streamlit + app deps |
+| `Dockerfile` | Linux-container image: Python + Streamlit + app deps |
 | `app/startup.txt` | Streamlit launch command for App Service |
 | `docs/AZURE_DEPLOYMENT.md` | this guide |
 
-> **Why a Windows container:** Azure App Service on **Linux** can run Streamlit too,
-> but the Windows container path keeps `ultralytics`/`opencv` behavior identical to
-> local dev and matches the education-benefit free tier (B1/F1) availability.
+> **Why a Linux container:** Matches the App Service plan you already have (Basic B1,
+> Linux). Runs Streamlit + YOLO11s with `ultralytics`/`opencv` identically to local dev,
+> and B1 is covered by Azure for Students education benefits.
 
 ---
 
@@ -73,7 +73,7 @@ az appservice plan create \
 ```
 
 - `--sku B1` — Basic B1, covered by Azure for Students free allowance.
-- `--is-linux --hyper-v` — Windows container on App Service.
+- `--is-linux` — Linux container on App Service.
 
 ### 3.3 Create the web app (Windows container)
 

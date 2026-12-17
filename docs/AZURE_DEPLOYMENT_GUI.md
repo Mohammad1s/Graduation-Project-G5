@@ -66,14 +66,14 @@ Keep everything in one place so you can delete it later.
    - **Resource group:** `rg-graduation-g5`
    - **Name:** `graduation-g5-demo-<your-initials>` (must be globally unique; becomes `....azurewebsites.net`)
    - **Publish:** **Docker Container**
-   - **Operating system:** **Windows**
+   - **Operating system:** **Linux**
    - **Region:** same as resource group (e.g., East US)
-   - **Linux plan (Windows container):** create new → name `plan-graduation-g5` → **Pricing tier:** **Basic B1** → **Apply**
+   - **App Service plan:** select your existing **plan-graduation-g5** (Basic B1) → **Apply**
 
-   > Why B1: Windows containers need at least Basic tier. Azure for Students credit covers this.
+   > Basic B1 is enough for this demo and is covered by Azure for Students education benefits. If you already created the plan, just select it — no need to create a new one.
 
-3. **Docker tab (or Container tab):**
-   - **Image source:** **Docker Hub** (or Azure Container Registry if you used that)
+3. **Container tab:**
+   - **Image source:** **Docker Hub**
    - **Image and tag:** `<your-dockerhub-username>/graduation-g5-demo:latest`
    - **Startup command:** leave blank for now (we set it next)
 4. **Review + create** → **Create**
@@ -86,15 +86,17 @@ Wait ~2–3 minutes for deployment.
 
 Your app is created, but it needs two settings to run Streamlit correctly.
 
-### 3.1 Set the app port
+### 3.1 Set the startup command
 
 1. Go to your Web App resource → **Settings** → **Configuration**
 2. **General settings** tab
-3. Find **Startup command** — enter:
+3. Find **Startup command** (Microsoft sometimes labels it **"Command line arguments"** or **"Startup file"** — same field):
    ```
    streamlit run app/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
    ```
 4. **Save**
+
+> If you don't see any field named Startup command / Command line arguments / Startup file on the General settings tab, use the CLI fallback in your other guide (`az webapp config set --startup-file ...`) — it sets the same thing reliably.
 
 ### 3.2 Tell App Service which port Streamlit uses
 
