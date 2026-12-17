@@ -1,0 +1,15 @@
+FROM imohammads/graduation-g5-demo:v2
+
+# Add OpenCV system libraries (minimal diff)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    libgomp1 \
+    libxcb1 \
+    libx11-6 \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# No need to rebuild app - just add libraries to existing image

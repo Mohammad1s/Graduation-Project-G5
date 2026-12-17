@@ -122,7 +122,7 @@ def process_image(pil_img: Image.Image, conf: float, iou: float, imgsz: int):
     return Image.fromarray(annotated_rgb), rows
 
 
-def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, max_frames: int = 450):
+def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, skip: int, max_frames: int = 450):
     """Detect on uploaded video; returns (annotated_frames_rgb, rows, fps)."""
     model = load_model()
     allowed_ids = class_ids_for(TRAFFIC_CLASS_NAMES)
@@ -137,6 +137,12 @@ def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, max_f
             ok, frame = cap.read()
             if not ok:
                 break
+
+            # Skip frames
+            if frame_idx % skip != 0:
+                frame_idx += 1
+                continue
+
             res = model.predict(frame, conf=conf, iou=iou, imgsz=imgsz,
                                 classes=allowed_ids, verbose=False)[0]
             ann = frame.copy()
@@ -179,10 +185,13 @@ def main() -> None:
     st.sidebar.header("Detection settings")
     conf = st.sidebar.slider("Confidence threshold", 0.05, 0.95, DEFAULT_CONF, 0.05)
     iou = st.sidebar.slider("NMS IoU threshold", 0.1, 0.9, DEFAULT_IOU, 0.05)
-    imgsz = st.sidebar.select_slider("Input size (px)", [320, 480, 640, 960, 1280], value=DEFAULT_IMGSZ)
+    # Reduced default input size for better performance on B1 plan
+    imgsz = st.sidebar.select_slider("Input size (px)", [320, 480, 640, 960, 1280], value=640)
+    # Added frame skipping option for video
+    frame_skip = st.sidebar.slider("Video frame skipping (process 1 in N)", 1, 10, 5)
     st.sidebar.info(
-        "Defaults match Part 2: conf=0.35, IoU=0.5, size=960. "
-        "Lower confidence → more detections (more false positives). "
+        "Defaults changed for performance: size=640, skip=5.\n"
+        "Lower confidence → more detections.\n"
         "Larger size → better small-object recall, slower."
     )
     st.sidebar.markdown(
@@ -219,7 +228,7 @@ def main() -> None:
             st.info("Upload a short clip (≤ ~15s recommended on CPU). Frames are sampled for preview.")
             return
         with st.spinner("Processing video frames…"):
-            frames, rows, fps = process_video(uploaded.read(), conf, iou, imgsz)
+            frames, rows, fps = process_video(uploaded.read(), conf, iou, imgsz, frame_skip)
         if not frames:
             st.error("Could not read any frames from that video.")
             return
