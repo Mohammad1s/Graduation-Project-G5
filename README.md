@@ -103,7 +103,7 @@ Quantitative evaluation (precision, recall, mAP@0.5, confusion matrix) is part o
 
 - [x] Part 1: data and preprocessing
 - [x] Part 2: model and inference
-- [ ] Part 3: evaluation (precision, recall, mAP@0.5, confusion matrix, FP/FN analysis)
+- [x] Part 3: evaluation (precision, recall, mAP@0.5, confusion matrix, FP/FN analysis)
 - [x] Part 4: final docs and optional Streamlit / Gradio interface or Azure deployment
 
 ## Documentation
