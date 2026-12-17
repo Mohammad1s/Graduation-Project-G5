@@ -123,7 +123,7 @@ def process_image(pil_img: Image.Image, conf: float, iou: float, imgsz: int):
 
 
 def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, skip: int, max_frames: int = 450):
-    """Detect on uploaded video; returns (annotated_frames_rgb, rows, fps)."""
+    """Detect on uploaded video; returns (annotated_frames_rgb, rows, fps, output_path)."""
     model = load_model()
     allowed_ids = class_ids_for(TRAFFIC_CLASS_NAMES)
     tmp_in = APP_DIR / "_upload.mp4"
@@ -132,6 +132,8 @@ def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, skip:
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     frames_rgb, rows = [], []
     frame_idx = 0
+    output_path = APP_DIR / "_output.mp4"
+    writer = None
     try:
         while frame_idx < max_frames:
             ok, frame = cap.read()
@@ -163,11 +165,18 @@ def process_video(video_bytes: bytes, conf: float, iou: float, imgsz: int, skip:
                         "x_min": x1, "y_min": y1, "x_max": x2, "y_max": y2,
                     })
             frames_rgb.append(cv2.cvtColor(ann, cv2.COLOR_BGR2RGB))
+            if writer is None:
+                h, w = ann.shape[:2]
+                fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+                writer = cv2.VideoWriter(str(output_path), fourcc, fps, (w, h))
+            writer.write(ann)
             frame_idx += 1
     finally:
         cap.release()
+        if writer is not None:
+            writer.release()
         tmp_in.unlink(missing_ok=True)
-    return frames_rgb, rows, fps
+    return frames_rgb, rows, fps, output_path
 
 
 # --------------------------------------------------------------------------
@@ -228,7 +237,7 @@ def main() -> None:
             st.info("Upload a short clip (≤ ~15s recommended on CPU). Frames are sampled for preview.")
             return
         with st.spinner("Processing video frames…"):
-            frames, rows, fps = process_video(uploaded.read(), conf, iou, imgsz, frame_skip)
+            frames, rows, fps, output_path = process_video(uploaded.read(), conf, iou, imgsz, frame_skip)
         if not frames:
             st.error("Could not read any frames from that video.")
             return
@@ -238,6 +247,14 @@ def main() -> None:
         cols = st.columns(len(preview))
         for col, fr in zip(cols, preview):
             col.image(fr, use_container_width=True)
+        # download annotated video
+        if output_path.exists():
+            st.download_button(
+                "⬇ Download annotated video (MP4)",
+                data=output_path.read_bytes(),
+                file_name="annotated_output.mp4",
+                mime="video/mp4",
+            )
         if rows:
             st.dataframe(rows[:200], use_container_width=True)
             st.download_button("⬇ Download all detections CSV", rows_to_csv_bytes(rows),
